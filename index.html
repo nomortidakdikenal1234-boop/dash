@@ -1,1 +1,1439 @@
-abcda
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linuha Dashboard</title>
+  <link id="admin-favicon" rel="icon" href="https://i.imgur.com/2OsVWRY.jpeg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nuha: {
+              DEFAULT: '#1F5946',
+              dark: '#164234',
+              light: '#29725A',
+              soft: '#EBF3F0',
+            },
+            gold: {
+              DEFAULT: '#B89355',
+              light: '#D4B47C',
+              soft: '#F9F4EB',
+            }
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ========================================== -->
+  <!-- HALAMAN LOGIN SPLIT-SCREEN                 -->
+  <!-- ========================================== -->
+  <div id="login-screen" class="min-h-screen grid lg:grid-cols-2 bg-white">
+    <!-- Kiri: Full Logo Besar Saja (Tersembunyi di Handphone) -->
+    <div class="hidden lg:flex items-center justify-center p-12 bg-white border-r border-slate-100 overflow-hidden">
+      <img id="login-brand-logo-lg" src="https://i.imgur.com/2OsVWRY.jpeg" alt="Logo Lembaga Infaq Nurul Hayah" class="w-full max-w-md h-auto object-contain" />
+    </div>
+
+    <!-- Kanan: Form Login (Tampil penuh di Handphone) -->
+    <div class="flex items-center justify-center p-6 sm:p-10 bg-slate-50 lg:bg-white min-h-screen">
+      <div class="w-full max-w-md bg-white rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-slate-100 lg:border-0 p-8 sm:p-10 space-y-6">
+        <div class="text-center lg:text-left space-y-2">
+          <div class="w-16 h-16 mx-auto lg:hidden rounded-2xl bg-slate-50 border border-slate-100 p-2 flex items-center justify-center shadow-sm mb-3">
+            <img id="login-brand-logo-sm" src="https://i.imgur.com/2OsVWRY.jpeg" alt="Logo NUHA" class="w-full h-full object-contain" />
+          </div>
+          <h2 class="text-2xl font-extrabold text-[#1F5946]">Selamat Datang Kembali</h2>
+          <p class="text-xs text-slate-500">Masukkan email dan kata sandi administrator untuk masuk ke dashboard.</p>
+        </div>
+
+        <div id="login-error" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 font-medium"></div>
+        <div id="login-lockout" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 font-medium"></div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Administrator</label>
+            <input id="login-email" type="email" required value="infaqnuha@gmail.com" placeholder="infaqnuha@gmail.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F5946]/20 focus:border-[#1F5946]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F5946]/20 focus:border-[#1F5946]" />
+          </div>
+          <button id="login-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-[#1F5946] hover:bg-[#164234] text-white font-bold text-sm shadow-lg shadow-[#1F5946]/25 transition-all flex items-center justify-center gap-2">
+            <span>Masuk ke Dashboard</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#D4B47C]"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SHELL UTAMA DASHBOARD                      -->
+  <!-- ========================================== -->
+  <div id="dashboard-app" class="hidden min-h-screen flex">
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-[#1F5946] text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white p-1 shrink-0 shadow-sm">
+            <img id="sidebar-brand-logo" src="https://i.imgur.com/2OsVWRY.jpeg" alt="Logo NUHA" class="w-full h-full object-contain rounded-lg" />
+          </div>
+          <div class="min-w-0 leading-tight">
+            <div class="text-[9px] tracking-[0.2em] uppercase font-semibold text-[#D4B47C]">Admin Panel</div>
+            <div class="text-sm font-bold truncate">Nurul Hayah</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-1 text-sm"></nav>
+
+      <div class="p-4 border-t border-white/10 space-y-3">
+        <div class="flex items-center gap-2 text-[11px] text-emerald-100/90 bg-white/5 px-3 py-2 rounded-xl">
+          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="db-status-text" class="truncate">Firebase Terhubung</span>
+        </div>
+        <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/90 text-white text-xs font-semibold transition-colors">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar (Logout)</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar()" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-base lg:text-lg font-extrabold text-[#1F5946] truncate">Dashboard Utama</h2>
+            <p id="page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Ringkasan data & aktivitas Lembaga Infaq Nurul Hayah</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F9F4EB] border border-[#B89355]/30">
+            <div class="w-6 h-6 rounded-full bg-[#1F5946] text-[#D4B47C] flex items-center justify-center text-xs font-bold">A</div>
+            <div class="text-left leading-none">
+              <div id="admin-email-badge" class="text-xs font-bold text-[#1F5946]">infaqnuha@gmail.com</div>
+              <div class="text-[10px] text-[#B89355] font-semibold">Administrator</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></main>
+    </div>
+  </div>
+
+  <!-- MODAL FORM UNIVERSAL -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-extrabold text-[#1F5946]">Form Data</h3>
+        <button onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[90] px-5 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 border">
+    <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-[80] bg-white/70 backdrop-blur-[1px] flex items-center justify-center">
+    <div class="bg-white px-6 py-4 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3 text-sm font-semibold text-[#1F5946]">
+      <div class="w-5 h-5 border-2 border-[#1F5946] border-t-transparent rounded-full animate-spin"></div>
+      <span id="loading-text">Memproses data...</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
+      query, orderBy, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDd-w0bzJ_Qijy-aMCv7NszYXO0isQHuXI",
+      authDomain: "linuhawebsite.firebaseapp.com",
+      projectId: "linuhawebsite",
+      storageBucket: "linuhawebsite.firebasestorage.app",
+      messagingSenderId: "976390167378",
+      appId: "1:976390167378:web:8d7af05b7b34ef0eef388b",
+      measurementId: "G-1N5Z4SE0D7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const ADMIN_EMAIL = 'infaqnuha@gmail.com';
+    const ADMIN_PASS = 'NuhaAdmin2026!';
+    const SESSION_KEY = 'nuha_admin_logged_in';
+
+    const MENU_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard Utama', icon: 'layout-dashboard', sub: 'Grafik pendapatan bulan ini & laporan siap unduh' },
+      { id: 'categories', label: 'Kelola Kategori', icon: 'tags', sub: 'Tambah, edit & hapus semua kategori (Program, Berita, Galeri)' },
+      { id: 'programs', label: 'Kelola Program', icon: 'heart-handshake', sub: 'CRUD program infaq, kategori & upload foto' },
+      { id: 'news', label: 'Berita & Artikel', icon: 'newspaper', sub: 'Kelola berita, thumbnail & artikel lengkap' },
+      { id: 'videos', label: 'Video & Media Sosial', icon: 'video', sub: 'YouTube, TikTok, Instagram & Facebook' },
+      { id: 'gallery', label: 'Galeri Foto', icon: 'images', sub: 'Dokumentasi foto kegiatan lembaga' },
+      { id: 'about', label: 'Tentang Kami', icon: 'info', sub: 'Profil, sejarah & nilai lembaga' },
+      { id: 'vision', label: 'Visi & Misi', icon: 'target', sub: 'Arah & fokus gerakan lembaga' },
+      { id: 'organization', label: 'Struktur Organisasi', icon: 'network', sub: 'Hierarki & tingkatan jabatan pengurus' },
+      { id: 'legal', label: 'Legalitas Lembaga', icon: 'shield-check', sub: 'Dokumen legalitas bernomor urut otomatis (#1, #2...)' },
+      { id: 'reports', label: 'Laporan Keuangan', icon: 'file-bar-chart-2', sub: 'Periode kalender, upload PDF & thumbnail' },
+      { id: 'banks', label: 'Rekening Resmi', icon: 'landmark', sub: 'Rekening resmi BSI & BNI' },
+      { id: 'homepage', label: 'Tampilan Depan', icon: 'layout-template', sub: 'Judul utama, subjudul, foto hero & tombol CTA' },
+      { id: 'contact', label: 'Informasi Kontak', icon: 'phone', sub: 'WhatsApp, email, alamat & jam operasional' },
+      { id: 'database', label: 'Pengaturan Database', icon: 'database', sub: 'Domain, logo, favicon & info Firebase' },
+      { id: 'logs', label: 'Aktivitas Admin', icon: 'history', sub: 'Log audit tindakan administrator' }
+    ];
+
+    const state = {
+      user: null,
+      activeMenu: 'dashboard',
+      searchQuery: '',
+      filterCategory: 'Semua',
+      chartInstance: null,
+      loginAttempts: Number(sessionStorage.getItem('nuha_login_attempts') || 0),
+      lockoutUntil: Number(sessionStorage.getItem('nuha_login_lockout') || 0),
+      data: {
+        categories: [], programs: [], news: [], videos: [], gallery: [],
+        organization: [], legal: [], reports: [], banks: [],
+        donations: [], logs: [], settings: {}
+      }
+    };
+
+    const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const formatDate = (ts) => {
+      if (!ts) return '-';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    };
+
+    window.showToast = (msg, type = 'success') => {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.className = `fixed bottom-6 right-6 z-[90] px-5 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 border ${
+        type === 'error' ? 'bg-red-600 text-white border-red-500' : 'bg-[#1F5946] text-white border-[#B89355]/50'
+      }`;
+      el.classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    };
+
+    window.setLoading = (show, text = 'Memproses data...') => {
+      document.getElementById('loading-text').textContent = text;
+      document.getElementById('loading-overlay').classList.toggle('hidden', !show);
+    };
+
+    window.toggleSidebar = (force) => {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      const next = typeof force === 'boolean' ? force : !isOpen;
+      sb.classList.toggle('-translate-x-full', !next);
+      bd.classList.toggle('hidden', !next);
+    };
+
+    window.openModal = (title, html) => {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeModal = () => {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    };
+
+    function applyBranding() {
+      const s = state.data.settings || {};
+      const logo = s.logoUrl || 'https://i.imgur.com/2OsVWRY.jpeg';
+      const icon = s.faviconUrl || logo;
+      ['login-brand-logo-lg', 'login-brand-logo-sm', 'sidebar-brand-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = logo;
+      });
+      const fav = document.getElementById('admin-favicon');
+      if (fav) fav.href = icon;
+    }
+
+    async function logActivity(action, detail = '') {
+      try {
+        await addDoc(collection(db, 'activity_logs'), {
+          action, detail, adminEmail: state.user?.email || ADMIN_EMAIL, createdAt: serverTimestamp()
+        });
+      } catch (e) { console.warn('Gagal mencatat log:', e); }
+    }
+
+    async function uploadFile(file, folder) {
+      if (!file || !file.size) return '';
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const storageRef = ref(storage, `${folder}/${safeName}`);
+      await uploadBytes(storageRef, file);
+      return await getDownloadURL(storageRef);
+    }
+
+    async function enterDashboard(email) {
+      state.user = { email };
+      document.getElementById('admin-email-badge').textContent = email;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-app').classList.remove('hidden');
+      renderSidebar();
+      await loadAllData();
+      applyBranding();
+      renderActivePage();
+      lucide.createIcons();
+    }
+
+    if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+      enterDashboard(ADMIN_EMAIL);
+    } else {
+      lucide.createIcons();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const lockBox = document.getElementById('login-lockout');
+      errBox.classList.add('hidden');
+      lockBox.classList.add('hidden');
+
+      if (Date.now() < state.lockoutUntil) {
+        const sisa = Math.ceil((state.lockoutUntil - Date.now()) / 1000);
+        lockBox.textContent = `Terlalu banyak percobaan login. Silakan tunggu ${sisa} detik.`;
+        lockBox.classList.remove('hidden');
+        return;
+      }
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASS) {
+        state.loginAttempts = 0;
+        sessionStorage.setItem('nuha_login_attempts', '0');
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        await enterDashboard(email);
+        await logActivity('Login Administrator', `Berhasil masuk (${email})`);
+        showToast('Selamat datang di Admin Dashboard NUHA.');
+      } else {
+        state.loginAttempts += 1;
+        sessionStorage.setItem('nuha_login_attempts', String(state.loginAttempts));
+        if (state.loginAttempts >= 5) {
+          state.lockoutUntil = Date.now() + 60000;
+          sessionStorage.setItem('nuha_login_lockout', String(state.lockoutUntil));
+          lockBox.textContent = 'Percobaan login gagal 5 kali. Akses dikunci 60 detik.';
+          lockBox.classList.remove('hidden');
+        } else {
+          errBox.textContent = 'Email atau kata sandi salah.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    });
+
+    window.handleLogout = async () => {
+      if (!confirm('Apakah Anda yakin ingin keluar dari dashboard?')) return;
+      await logActivity('Logout Administrator', `Keluar dari sesi (${state.user?.email || ''})`);
+      sessionStorage.removeItem(SESSION_KEY);
+      state.user = null;
+      document.getElementById('dashboard-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      showToast('Anda telah keluar.');
+    };
+
+    window.loadAllData = async function loadAllData() {
+      setLoading(true, 'Mengambil data dari Firestore...');
+      try {
+        const fetchCol = async (name) => {
+          const snap = await getDocs(collection(db, name));
+          return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        };
+        const [categories, programs, news, videos, gallery, organization, legal, reports, banks, donations, logsSnap, settingsSnap] = await Promise.all([
+          fetchCol('categories'), fetchCol('programs'), fetchCol('news'), fetchCol('videos'), fetchCol('gallery'),
+          fetchCol('organization_members'), fetchCol('legal_documents'), fetchCol('financial_reports'),
+          fetchCol('bank_accounts'), fetchCol('donations'),
+          getDocs(query(collection(db, 'activity_logs'), orderBy('createdAt', 'desc'), limit(50))),
+          getDoc(doc(db, 'settings', 'site_config'))
+        ]);
+        state.data = {
+          categories: categories.sort((a, b) => (a.type || '').localeCompare(b.type || '') || (a.name || '').localeCompare(b.name || '')),
+          programs,
+          news,
+          videos,
+          gallery,
+          organization: organization.sort((a, b) => Number(a.level || 99) - Number(b.level || 99) || Number(a.order || 0) - Number(b.order || 0)),
+          legal: legal.sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0)),
+          reports: reports.sort((a, b) => (b.periodDate || '').localeCompare(a.periodDate || '')),
+          banks,
+          donations,
+          logs: logsSnap.docs.map(d => ({ id: d.id, ...d.data() })),
+          settings: settingsSnap.exists() ? settingsSnap.data() : {}
+        };
+        applyBranding();
+        document.getElementById('db-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        document.getElementById('db-status-text').textContent = 'Firebase Terhubung';
+      } catch (err) {
+        console.error(err);
+        document.getElementById('db-status-dot').className = 'w-2 h-2 rounded-full bg-red-400';
+        document.getElementById('db-status-text').textContent = 'Koneksi Bermasalah';
+        showToast('Gagal memuat data. Pastikan Firestore Rules sudah di-Publish.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = MENU_ITEMS.map(item => `
+        <button onclick="navigateMenu('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all ${
+          state.activeMenu === item.id ? 'bg-white text-[#1F5946] font-bold shadow-sm' : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
+        }">
+          <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${state.activeMenu === item.id ? 'text-[#B89355]' : ''}"></i>
+          <span class="truncate">${item.label}</span>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    window.navigateMenu = (id) => {
+      state.activeMenu = id;
+      state.searchQuery = '';
+      state.filterCategory = 'Semua';
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      renderSidebar();
+      renderActivePage();
+    };
+
+    window.renderActivePage = function renderActivePage() {
+      const meta = MENU_ITEMS.find(m => m.id === state.activeMenu) || MENU_ITEMS[0];
+      document.getElementById('page-title').textContent = meta.label;
+      document.getElementById('page-subtitle').textContent = meta.sub;
+      const el = document.getElementById('main-content');
+      switch (state.activeMenu) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'categories': renderCategories(el); break;
+        case 'programs': renderPrograms(el); break;
+        case 'news': renderNews(el); break;
+        case 'videos': renderVideos(el); break;
+        case 'gallery': renderGallery(el); break;
+        case 'about': renderSettingsForm(el, 'about'); break;
+        case 'vision': renderSettingsForm(el, 'vision'); break;
+        case 'organization': renderOrganization(el); break;
+        case 'legal': renderLegal(el); break;
+        case 'reports': renderReports(el); break;
+        case 'banks': renderBanks(el); break;
+        case 'homepage': renderSettingsForm(el, 'homepage'); break;
+        case 'contact': renderSettingsForm(el, 'contact'); break;
+        case 'database': renderDatabase(el); break;
+        case 'logs': renderLogs(el); break;
+      }
+      lucide.createIcons();
+    };
+
+    // ==========================================
+    // 1. DASHBOARD UTAMA (Grafik & Laporan Siap Unduh)
+    // ==========================================
+    function renderDashboard(el) {
+      const totalCollected = state.data.programs.reduce((sum, p) => sum + Number(p.collected || 0), 0);
+      const totalTarget = state.data.programs.reduce((sum, p) => sum + Number(p.target || 0), 0);
+      const activePrograms = state.data.programs.filter(p => p.isPublished !== false).length;
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
+            <div class="text-xs font-semibold text-slate-500">Total Program</div>
+            <div class="text-2xl font-extrabold text-[#1F5946]">${state.data.programs.length}</div>
+            <div class="text-[11px] text-emerald-600 font-medium">${activePrograms} aktif dipublikasikan</div>
+          </div>
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
+            <div class="text-xs font-semibold text-slate-500">Berita & Artikel</div>
+            <div class="text-2xl font-extrabold text-[#1F5946]">${state.data.news.length}</div>
+            <div class="text-[11px] text-slate-400">Tersimpan di Firestore</div>
+          </div>
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
+            <div class="text-xs font-semibold text-slate-500">Total Terkumpul</div>
+            <div class="text-xl font-extrabold text-[#B89355] truncate">${formatRp(totalCollected)}</div>
+            <div class="text-[11px] text-slate-400 truncate">Target ${formatRp(totalTarget)}</div>
+          </div>
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
+            <div class="text-xs font-semibold text-slate-500">Laporan Keuangan</div>
+            <div class="text-2xl font-extrabold text-[#1F5946]">${state.data.reports.length}</div>
+            <div class="text-[11px] text-slate-400">Dokumen PDF siap unduh</div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-extrabold text-[#1F5946]">Grafik Pendapatan Infaq Bulan Ini</h3>
+                <p class="text-[11px] text-slate-500">Berdasarkan dana terkumpul pada program & transaksi tercatat</p>
+              </div>
+              <button onclick="loadAllData().then(() => renderActivePage())" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-[#1F5946] flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang
+              </button>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="income-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-[#1F5946]">Laporan Infaq</h3>
+              <button onclick="navigateMenu('reports')" class="text-[11px] font-bold text-[#B89355] hover:underline">Kelola</button>
+            </div>
+            <div class="space-y-3">
+              ${state.data.reports.length === 0 ? '<p class="text-xs text-slate-400 py-6 text-center">Belum ada laporan PDF yang diunggah.</p>' : state.data.reports.slice(0, 5).map(r => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[#1F5946] truncate">${r.title}</div>
+                    <div class="text-[10px] text-slate-500">Periode: ${r.periodDate || '-'}</div>
+                  </div>
+                  ${r.pdfUrl ? `<a href="${r.pdfUrl}" target="_blank" download class="px-2.5 py-1.5 rounded-lg bg-[#1F5946] text-white text-[10px] font-bold shrink-0 flex items-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> PDF</a>` : '<span class="text-[10px] text-slate-400">-</span>'}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ctx = document.getElementById('income-chart');
+      if (ctx && typeof Chart !== 'undefined') {
+        if (state.chartInstance) state.chartInstance.destroy();
+        const labels = state.data.programs.slice(0, 6).map(p => (p.title || 'Program').slice(0, 14));
+        const values = state.data.programs.slice(0, 6).map(p => Number(p.collected || 0));
+        state.chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['Belum ada data'],
+            datasets: [{
+              label: 'Dana Terkumpul (Rp)',
+              data: values.length ? values : [0],
+              backgroundColor: '#1F5946',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
+
+    // ==========================================
+    // 1.5. KELOLA KATEGORI (Semua Kategori: Program, Berita, Galeri)
+    // ==========================================
+    const DEFAULT_CATEGORIES = [
+      { name: 'Infaq Pendidikan', type: 'Program' },
+      { name: 'Bantuan Santri', type: 'Program' },
+      { name: 'Bantuan Dhuafa', type: 'Program' },
+      { name: 'Pembangunan Infrastruktur', type: 'Program' },
+      { name: 'Program Sosial', type: 'Program' },
+      { name: 'Program Kemanusiaan', type: 'Program' },
+      { name: 'Pendidikan', type: 'Berita' },
+      { name: 'Kegiatan Sosial', type: 'Berita' },
+      { name: 'Dokumentasi', type: 'Galeri' }
+    ];
+
+    function getCategoriesByType(type) {
+      const fromDb = state.data.categories.filter(c => c.type === type).map(c => c.name);
+      if (fromDb.length > 0) return fromDb;
+      return DEFAULT_CATEGORIES.filter(c => c.type === type).map(c => c.name);
+    }
+
+    function renderCategories(el) {
+      const filtered = state.data.categories.filter(c =>
+        (c.name || '').toLowerCase().includes(state.searchQuery.toLowerCase()) &&
+        (state.filterCategory === 'Semua' || c.type === state.filterCategory)
+      );
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input oninput="state.searchQuery=this.value;renderActivePage()" value="${state.searchQuery}" placeholder="Cari kategori..." class="px-4 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+            <select onchange="state.filterCategory=this.value;renderActivePage()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              ${['Semua', 'Program', 'Berita', 'Galeri'].map(t => `<option value="${t}" ${state.filterCategory === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            ${state.data.categories.length === 0 ? `<button onclick="seedDefaultCategories()" class="px-4 py-2.5 rounded-xl bg-[#F9F4EB] border border-[#B89355]/40 text-[#1F5946] text-xs font-bold">Muat Kategori Bawaan</button>` : ''}
+            <button onclick="openCategoryModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2 shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kategori
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 uppercase">
+              <tr>
+                <th class="px-5 py-3.5">Nama Kategori</th>
+                <th class="px-5 py-3.5">Jenis</th>
+                <th class="px-5 py-3.5">Keterangan</th>
+                <th class="px-5 py-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.length === 0 ? `<tr><td colspan="4" class="px-5 py-10 text-center text-slate-400 text-xs">Belum ada kategori di database. Klik "Muat Kategori Bawaan" atau "Tambah Kategori".</td></tr>` : filtered.map(c => `
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-5 py-4 font-bold text-[#1F5946]">${c.name}</td>
+                  <td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EBF3F0] text-[#1F5946]">${c.type || 'Program'}</span></td>
+                  <td class="px-5 py-4 text-xs text-slate-500">${c.description || '-'}</td>
+                  <td class="px-5 py-4 text-right space-x-1 whitespace-nowrap">
+                    <button onclick="openCategoryModal('${c.id}')" class="p-2 rounded-lg hover:bg-emerald-50 text-[#1F5946]" title="Edit"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                    <button onclick="deleteItem('categories', '${c.id}', '${(c.name||'').replace(/'/g, '')}')" class="p-2 rounded-lg hover:bg-red-50 text-red-600" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.openCategoryModal = (id = null) => {
+      const c = id ? state.data.categories.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Kategori' : 'Tambah Kategori', `
+        <form onsubmit="saveGeneric(event, 'categories', '${id || ''}', 'Kategori')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Nama Kategori</label><input name="name" required value="${c.name || ''}" placeholder="mis: Infaq Pendidikan" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Jenis Kategori</label>
+            <select name="type" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+              ${['Program', 'Berita', 'Galeri'].map(t => `<option value="${t}" ${c.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="text-xs font-bold text-slate-700">Keterangan (Opsional)</label><textarea name="description" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${c.description || ''}</textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Kategori</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.seedDefaultCategories = async () => {
+      setLoading(true, 'Menambahkan kategori bawaan...');
+      try {
+        for (const cat of DEFAULT_CATEGORIES) {
+          await addDoc(collection(db, 'categories'), { ...cat, description: '', createdAt: serverTimestamp() });
+        }
+        await logActivity('Inisialisasi Kategori', 'Menambahkan kategori bawaan Program, Berita & Galeri');
+        await loadAllData(); renderActivePage();
+        showToast('Kategori bawaan berhasil dimuat!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 2. KELOLA PROGRAM
+    // ==========================================
+    function renderPrograms(el) {
+      const cats = ['Semua', ...getCategoriesByType('Program')];
+      const filtered = state.data.programs.filter(p =>
+        (p.title || '').toLowerCase().includes(state.searchQuery.toLowerCase()) &&
+        (state.filterCategory === 'Semua' || p.category === state.filterCategory)
+      );
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input oninput="state.searchQuery=this.value;renderActivePage()" value="${state.searchQuery}" placeholder="Cari program..." class="px-4 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+            <select onchange="state.filterCategory=this.value;renderActivePage()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              ${cats.map(c => `<option value="${c}" ${state.filterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <button onclick="openProgramModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2 shadow-sm shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Program
+          </button>
+        </div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 uppercase">
+              <tr>
+                <th class="px-5 py-3.5">Program</th>
+                <th class="px-5 py-3.5">Kategori</th>
+                <th class="px-5 py-3.5">Terkumpul / Target</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.length === 0 ? `<tr><td colspan="5" class="px-5 py-10 text-center text-slate-400 text-xs">Belum ada program. Klik "Tambah Program".</td></tr>` : filtered.map(p => `
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-5 py-4 flex items-center gap-3">
+                    <img src="${p.imageUrl || 'https://placehold.co/80x60'}" class="w-14 h-10 rounded-lg object-cover bg-slate-100 shrink-0" />
+                    <div class="font-bold text-[#1F5946] max-w-xs truncate">${p.title}</div>
+                  </td>
+                  <td class="px-5 py-4 text-xs text-slate-600">${p.category}</td>
+                  <td class="px-5 py-4 text-xs"><div class="font-bold text-[#1F5946]">${formatRp(p.collected)}</div><div class="text-slate-400">dari ${formatRp(p.target)}</div></td>
+                  <td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${p.isPublished ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${p.isPublished ? 'Published' : 'Draft'}</span></td>
+                  <td class="px-5 py-4 text-right space-x-1 whitespace-nowrap">
+                    <button onclick="openProgramModal('${p.id}')" class="p-2 rounded-lg hover:bg-emerald-50 text-[#1F5946]" title="Edit"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                    <button onclick="deleteItem('programs', '${p.id}', '${(p.title||'').replace(/'/g, '')}')" class="p-2 rounded-lg hover:bg-red-50 text-red-600" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.openProgramModal = (id = null) => {
+      const p = id ? state.data.programs.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Program Infaq' : 'Tambah Program Infaq', `
+        <form onsubmit="saveProgram(event, '${id || ''}')" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-700">Nama Program</label><input name="title" required value="${p.title || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Kategori</label>
+              <select name="category" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                ${getCategoriesByType('Program').map(c => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="text-xs font-bold text-slate-700">Status Publikasi</label>
+              <select name="isPublished" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <option value="true" ${p.isPublished !== false ? 'selected' : ''}>Published</option>
+                <option value="false" ${p.isPublished === false ? 'selected' : ''}>Draft</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-bold text-slate-700">Target Dana (Rp)</label><input name="target" type="number" value="${p.target || 0}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Dana Terkumpul (Rp)</label><input name="collected" type="number" value="${p.collected || 0}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-700">Deskripsi Singkat</label><textarea name="desc" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${p.desc || ''}</textarea></div>
+            <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-700">Tujuan Program</label><textarea name="goal" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${p.goal || ''}</textarea></div>
+            <div class="sm:col-span-2">
+              <label class="text-xs font-bold text-slate-700">Foto (URL atau Upload File)</label>
+              <input name="imageUrl" value="${p.imageUrl || ''}" placeholder="https://..." class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-2" />
+              <input name="imageFile" type="file" accept="image/*" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Program</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveProgram = async (e, id) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      setLoading(true, 'Menyimpan program...');
+      try {
+        let imageUrl = fd.get('imageUrl').trim();
+        const file = fd.get('imageFile');
+        if (file && file.size > 0) imageUrl = await uploadFile(file, 'programs');
+        const payload = {
+          title: fd.get('title').trim(),
+          category: fd.get('category'),
+          isPublished: fd.get('isPublished') === 'true',
+          target: Number(fd.get('target') || 0),
+          collected: Number(fd.get('collected') || 0),
+          desc: fd.get('desc').trim(),
+          goal: fd.get('goal').trim(),
+          imageUrl,
+          updatedAt: serverTimestamp()
+        };
+        if (id) {
+          await updateDoc(doc(db, 'programs', id), payload);
+          await logActivity('Edit Program', payload.title);
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, 'programs'), payload);
+          await logActivity('Tambah Program', payload.title);
+        }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast('Program berhasil disimpan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 3. BERITA & ARTIKEL
+    // ==========================================
+    function renderNews(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">Total ${state.data.news.length} berita & artikel.</p>
+          <button onclick="openNewsModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Berita</button>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.data.news.length === 0 ? '<div class="col-span-full bg-white p-10 rounded-3xl text-center text-xs text-slate-400 border border-dashed border-slate-300">Belum ada berita.</div>' : state.data.news.map(n => `
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              <img src="${n.image || 'https://placehold.co/600x340'}" class="h-40 w-full object-cover bg-slate-100" />
+              <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-[#B89355]">${n.category || 'Berita'} • ${n.status || 'published'}</span>
+                  <h4 class="font-bold text-sm text-[#1F5946] mt-1 line-clamp-2">${n.title}</h4>
+                  <p class="text-[11px] text-slate-400 mt-1">${n.date || ''} • ${n.author || 'Redaksi NUHA'}</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button onclick="openNewsModal('${n.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1F5946]">Edit</button>
+                  <button onclick="deleteItem('news', '${n.id}', '${(n.title||'').replace(/'/g, '')}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-xs font-bold text-red-600">Hapus</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openNewsModal = (id = null) => {
+      const n = id ? state.data.news.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Berita' : 'Tambah Berita', `
+        <form onsubmit="saveNews(event, '${id || ''}')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Judul Berita</label><input name="title" required value="${n.title || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-bold text-slate-700">Kategori</label><input name="category" value="${n.category || 'Pendidikan'}" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Siapa yang Publish</label><input name="author" value="${n.author || 'Redaksi NUHA'}" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Status Publikasi</label>
+              <select name="status" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                <option value="published" ${n.status !== 'draft' ? 'selected' : ''}>Published</option>
+                <option value="draft" ${n.status === 'draft' ? 'selected' : ''}>Draft</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-bold text-slate-700">Tanggal Publish</label><input name="date" type="date" value="${n.date || new Date().toISOString().split('T')[0]}" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Thumbnail (URL atau Upload Foto)</label>
+            <input name="image" placeholder="https://..." value="${n.image || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-2" />
+            <input name="imageFile" type="file" accept="image/*" class="w-full text-xs" />
+          </div>
+          <div><label class="text-xs font-bold text-slate-700">Isi Artikel Lengkap</label><textarea name="content" rows="5" required class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${n.content || ''}</textarea></div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Berita</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveNews = async (e, id) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      setLoading(true, 'Menyimpan berita...');
+      try {
+        let image = fd.get('image').trim();
+        const file = fd.get('imageFile');
+        if (file && file.size > 0) image = await uploadFile(file, 'news');
+        const payload = {
+          title: fd.get('title').trim(), category: fd.get('category').trim(),
+          author: fd.get('author').trim(), status: fd.get('status'),
+          date: fd.get('date'), image, content: fd.get('content').trim(),
+          updatedAt: serverTimestamp()
+        };
+        if (id) { await updateDoc(doc(db, 'news', id), payload); await logActivity('Edit Berita', payload.title); }
+        else { payload.createdAt = serverTimestamp(); await addDoc(collection(db, 'news'), payload); await logActivity('Tambah Berita', payload.title); }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast('Berita berhasil disimpan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 4. VIDEO & MEDIA SOSIAL (Edit + Thumbnail Opsional)
+    // ==========================================
+    function renderVideos(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">YouTube, TikTok, Instagram & Facebook.</p>
+          <button onclick="openVideoModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Video</button>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.data.videos.length === 0 ? '<div class="col-span-full bg-white p-10 rounded-3xl text-center text-xs text-slate-400 border border-dashed border-slate-300">Belum ada video.</div>' : state.data.videos.map(v => `
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              ${v.thumbnail ? `<img src="${v.thumbnail}" class="h-36 w-full object-cover bg-slate-100" />` : `<div class="h-24 bg-[#EBF3F0] flex items-center justify-center text-[#1F5946]"><i data-lucide="video" class="w-8 h-8"></i></div>`}
+              <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="text-[10px] font-bold uppercase text-[#B89355]">${v.platform}</div>
+                  <h4 class="font-bold text-sm text-[#1F5946] mt-0.5">${v.title}</h4>
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-2">${v.description || ''}</p>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+                  <a href="${v.url}" target="_blank" class="text-[11px] text-blue-600 font-semibold hover:underline">Buka URL</a>
+                  <div class="flex gap-1">
+                    <button onclick="openVideoModal('${v.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-[#1F5946]">Edit</button>
+                    <button onclick="deleteItem('videos', '${v.id}', '${(v.title||'').replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-xs font-bold text-red-600">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openVideoModal = (id = null) => {
+      const v = id ? state.data.videos.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Video' : 'Tambah Video', `
+        <form onsubmit="saveVideo(event, '${id || ''}')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Judul Video</label><input name="title" required value="${v.title || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Platform</label>
+            <select name="platform" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+              ${['YouTube', 'TikTok', 'Instagram', 'Facebook'].map(p => `<option ${v.platform === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="text-xs font-bold text-slate-700">URL Video</label><input name="url" required value="${v.url || ''}" placeholder="https://..." class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Thumbnail (Opsional — URL atau Upload)</label>
+            <input name="thumbnail" value="${v.thumbnail || ''}" placeholder="https://..." class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-2" />
+            <input name="thumbFile" type="file" accept="image/*" class="w-full text-xs" />
+          </div>
+          <div><label class="text-xs font-bold text-slate-700">Deskripsi</label><textarea name="description" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${v.description || ''}</textarea></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Video</button>
+        </form>
+      `);
+    };
+
+    window.saveVideo = async (e, id) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      setLoading(true, 'Menyimpan video...');
+      try {
+        let thumbnail = fd.get('thumbnail').trim();
+        const file = fd.get('thumbFile');
+        if (file && file.size > 0) thumbnail = await uploadFile(file, 'videos');
+        const payload = {
+          title: fd.get('title').trim(), platform: fd.get('platform'),
+          url: fd.get('url').trim(), thumbnail, description: fd.get('description').trim(),
+          status: 'published', updatedAt: serverTimestamp()
+        };
+        if (id) { await updateDoc(doc(db, 'videos', id), payload); await logActivity('Edit Video', payload.title); }
+        else { payload.createdAt = serverTimestamp(); await addDoc(collection(db, 'videos'), payload); await logActivity('Tambah Video', payload.title); }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast('Video berhasil disimpan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 5. GALERI FOTO (Edit + Deskripsi)
+    // ==========================================
+    function renderGallery(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">Total ${state.data.gallery.length} foto dokumentasi.</p>
+          <button onclick="openGalleryModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Foto</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          ${state.data.gallery.map(g => `
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              <img src="${g.imageUrl}" class="h-40 w-full object-cover bg-slate-100" />
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-[#B89355]">${g.category || 'Dokumentasi'}</span>
+                  <div class="text-xs font-bold text-[#1F5946] truncate">${g.title}</div>
+                  <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">${g.description || ''}</p>
+                </div>
+                <div class="flex justify-end gap-1 pt-2 border-t border-slate-100">
+                  <button onclick="openGalleryModal('${g.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-[#1F5946]">Edit</button>
+                  <button onclick="deleteItem('gallery', '${g.id}', '${(g.title||'').replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-[11px] font-bold text-red-600">Hapus</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openGalleryModal = (id = null) => {
+      const g = id ? state.data.gallery.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Foto Galeri' : 'Tambah Foto Galeri', `
+        <form onsubmit="saveGallery(event, '${id || ''}')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Judul Foto</label><input name="title" required value="${g.title || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Kategori</label><input name="category" value="${g.category || 'Dokumentasi'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">URL atau Upload Gambar</label>
+            <input name="imageUrl" value="${g.imageUrl || ''}" placeholder="https://..." class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-2" />
+            <input name="file" type="file" accept="image/*" class="w-full text-xs" />
+          </div>
+          <div><label class="text-xs font-bold text-slate-700">Deskripsi Singkat</label><textarea name="description" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${g.description || ''}</textarea></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan ke Galeri</button>
+        </form>
+      `);
+    };
+
+    window.saveGallery = async (e, id) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      setLoading(true, 'Menyimpan foto...');
+      try {
+        let imageUrl = fd.get('imageUrl').trim();
+        const file = fd.get('file');
+        if (file && file.size > 0) imageUrl = await uploadFile(file, 'gallery');
+        const payload = {
+          title: fd.get('title').trim(), category: fd.get('category').trim() || 'Dokumentasi',
+          description: fd.get('description').trim(), imageUrl, isPublished: true, updatedAt: serverTimestamp()
+        };
+        if (id) { await updateDoc(doc(db, 'gallery', id), payload); await logActivity('Edit Galeri', payload.title); }
+        else { payload.createdAt = serverTimestamp(); await addDoc(collection(db, 'gallery'), payload); await logActivity('Tambah Galeri', payload.title); }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast('Foto berhasil disimpan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 6. STRUKTUR ORGANISASI (Berjenjang / Tingkatan + Edit)
+    // ==========================================
+    function renderOrganization(el) {
+      const levels = {};
+      state.data.organization.forEach(m => {
+        const lv = Number(m.level || 1);
+        if (!levels[lv]) levels[lv] = [];
+        levels[lv].push(m);
+      });
+      const sortedLevels = Object.keys(levels).sort((a, b) => Number(a) - Number(b));
+
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">Atur tingkatan jabatan (Level 1 = Paling Tinggi, Level 2 = Dibawahnya, dst).</p>
+          <button onclick="openOrgModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Pengurus</button>
+        </div>
+        <div class="space-y-6">
+          ${sortedLevels.length === 0 ? '<div class="bg-white p-10 rounded-3xl text-center text-xs text-slate-400 border border-dashed border-slate-300">Belum ada struktur pengurus.</div>' : sortedLevels.map(lv => `
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#1F5946] text-[#D4B47C] text-[11px] font-bold">Tingkatan / Level ${lv}</span>
+                <div class="h-px bg-slate-200 flex-1"></div>
+              </div>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${levels[lv].map(m => `
+                  <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold uppercase text-[#B89355]">${m.role}</div>
+                      <div class="font-bold text-sm text-[#1F5946] truncate">${m.name}</div>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button onclick="openOrgModal('${m.id}')" class="p-2 rounded-lg hover:bg-emerald-50 text-[#1F5946]"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                      <button onclick="deleteItem('organization_members', '${m.id}', '${(m.name||'').replace(/'/g, '')}')" class="p-2 rounded-lg hover:bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openOrgModal = (id = null) => {
+      const m = id ? state.data.organization.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Pengurus' : 'Tambah Pengurus', `
+        <form onsubmit="saveGeneric(event, 'organization_members', '${id || ''}', 'Pengurus')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Nama Lengkap</label><input name="name" required value="${m.name || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Jabatan</label><input name="role" required value="${m.role || ''}" placeholder="mis: Pembina / Ketua / Sekretaris" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-bold text-slate-700">Tingkatan (1 = Paling Tinggi)</label><input name="level" type="number" min="1" value="${m.level || 1}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Urutan dalam Level</label><input name="order" type="number" min="1" value="${m.order || 1}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Pengurus</button>
+        </form>
+      `);
+    };
+
+    // ==========================================
+    // 7. LEGALITAS LEMBAGA (Nomor Otomatis #1, #2... + Upload PDF & Thumbnail + Edit)
+    // ==========================================
+    function renderLegal(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">Nomor dokumen dibuat otomatis berurutan (#1, #2, dst).</p>
+          <button onclick="openLegalModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Dokumen</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          ${state.data.legal.length === 0 ? '<div class="col-span-full bg-white p-10 rounded-3xl text-center text-xs text-slate-400 border border-dashed border-slate-300">Belum ada dokumen legalitas.</div>' : state.data.legal.map(l => `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex gap-4">
+              <img src="${l.thumbnailUrl || 'https://placehold.co/120x120/EBF3F0/1F5946?text=PDF'}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0" />
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#F9F4EB] text-[#B89355] text-[10px] font-bold">${l.number || ('#' + (l.seq || 1))}</span>
+                  <span class="text-[10px] font-bold uppercase text-slate-400">${l.visibility || 'public'}</span>
+                </div>
+                <div class="font-bold text-sm text-[#1F5946] truncate">${l.name}</div>
+                <div class="text-xs text-slate-500 truncate">Penerbit: ${l.issuer || '-'}</div>
+                <div class="flex items-center justify-between pt-1">
+                  ${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="text-[11px] font-bold text-[#1F5946] hover:underline">Lihat PDF</a>` : '<span class="text-[10px] text-slate-400">Tanpa PDF</span>'}
+                  <div class="flex gap-1">
+                    <button onclick="openLegalModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-[#1F5946]">Edit</button>
+                    <button onclick="deleteItem('legal_documents', '${l.id}', '${(l.name||'').replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-[11px] font-bold text-red-600">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openLegalModal = (id = null) => {
+      const l = id ? state.data.legal.find(x => x.id === id) : {};
+      const nextSeq = state.data.legal.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0) + 1;
+      const autoNumber = id ? (l.number || `#${l.seq || 1}`) : `#${nextSeq}`;
+      openModal(id ? 'Edit Dokumen Legalitas' : 'Tambah Dokumen Legalitas', `
+        <form onsubmit="saveLegal(event, '${id || ''}', ${id ? (l.seq || 1) : nextSeq})" class="space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2"><label class="text-xs font-bold text-slate-700">Nama Dokumen</label><input name="name" required value="${l.name || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Nomor (Otomatis)</label><input name="number" readonly value="${autoNumber}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-[#1F5946]" /></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-bold text-slate-700">Penerbit</label><input name="issuer" value="${l.issuer || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-700">Status Publikasi</label>
+              <select name="visibility" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <option value="public" ${l.visibility !== 'private' ? 'selected' : ''}>Publik (Tampil di Web)</option>
+                <option value="private" ${l.visibility === 'private' ? 'selected' : ''}>Privat (Internal)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Upload PDF Dokumen</label>
+            <input name="fileUrl" value="${l.fileUrl || ''}" placeholder="Atau tempel URL PDF..." class="mt-1 w-full px-4 py-2 rounded-xl border border-slate-200 text-xs mb-1.5" />
+            <input name="pdfFile" type="file" accept="application/pdf" class="w-full text-xs" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Upload Gambar Thumbnail</label>
+            <input name="thumbnailUrl" value="${l.thumbnailUrl || ''}" placeholder="Atau tempel URL gambar..." class="mt-1 w-full px-4 py-2 rounded-xl border border-slate-200 text-xs mb-1.5" />
+            <input name="thumbFile" type="file" accept="image/*" class="w-full text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Dokumen Legalitas</button>
+        </form>
+      `);
+    };
+
+    window.saveLegal = async (e, id, seq) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      setLoading(true, 'Mengunggah dokumen legalitas...');
+      try {
+        let fileUrl = fd.get('fileUrl').trim();
+        let thumbnailUrl = fd.get('thumbnailUrl').trim();
+        const pdfFile = fd.get('pdfFile');
+        const thumbFile = fd.get('thumbFile');
+        if (pdfFile && pdfFile.size > 0) fileUrl = await uploadFile(pdfFile, 'legal_pdfs');
+        if (thumbFile && thumbFile.size > 0) thumbnailUrl = await uploadFile(thumbFile, 'legal_thumbs');
+        const payload = {
+          name: fd.get('name').trim(), number: fd.get('number'), seq: Number(seq),
+          issuer: fd.get('issuer').trim(), visibility: fd.get('visibility'),
+          fileUrl, thumbnailUrl, updatedAt: serverTimestamp()
+        };
+        if (id) { await updateDoc(doc(db, 'legal_documents', id), payload); await logActivity('Edit Legalitas', payload.name); }
+        else { payload.createdAt = serverTimestamp(); await addDoc(collection(db, 'legal_documents'), payload); await logActivity('Tambah Legalitas', payload.name); }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast('Dokumen legalitas berhasil disimpan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 8. LAPORAN KEUANGAN (Kalender + Upload PDF & Thumbnail, tanpa total masuk/keluar)
+    // ==========================================
+    function renderReports(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">Upload laporan keuangan PDF lengkap beserta thumbnail.</p>
+          <button onclick="openReportModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Laporan</button>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.data.reports.length === 0 ? '<div class="col-span-full bg-white p-10 rounded-3xl text-center text-xs text-slate-400 border border-dashed border-slate-300">Belum ada laporan keuangan.</div>' : state.data.reports.map(r => `
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              <img src="${r.thumbnailUrl || 'https://placehold.co/600x340/EBF3F0/1F5946?text=LAPORAN+PDF'}" class="h-36 w-full object-cover bg-slate-100" />
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="text-[10px] font-bold uppercase text-[#B89355]">Periode: ${r.periodDate || '-'}</div>
+                  <h4 class="font-bold text-sm text-[#1F5946] mt-0.5">${r.title}</h4>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                  ${r.pdfUrl ? `<a href="${r.pdfUrl}" target="_blank" download class="text-xs font-bold text-[#1F5946] flex items-center gap-1 hover:underline"><i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PDF</a>` : '<span class="text-[10px] text-slate-400">Tanpa PDF</span>'}
+                  <div class="flex gap-1">
+                    <button onclick="openReportModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-[#1F5946]">Edit</button>
+                    <button onclick="deleteItem('financial_reports', '${r.id}', '${(r.title||'').replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-[11px] font-bold text-red-600">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openReportModal = (id = null) => {
+      const r = id ? state.data.reports.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Laporan Keuangan' : 'Tambah Laporan Keuangan', `
+        <form onsubmit="saveReport(event, '${id || ''}')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Judul Laporan</label><input name="title" required value="${r.title || ''}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Periode (Pilih dari Kalender)</label><input name="periodDate" type="date" required value="${r.periodDate || new Date().toISOString().split('T')[0]}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Upload PDF Laporan Keuangan</label>
+            <input name="pdfUrl" value="${r.pdfUrl || ''}" placeholder="Atau tempel URL PDF..." class="mt-1 w-full px-4 py-2 rounded-xl border border-slate-200 text-xs mb-1.5" />
+            <input name="pdfFile" type="file" accept="application/pdf" class="w-full text-xs" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Upload Thumbnail Foto</label>
+            <input name="thumbnailUrl" value="${r.thumbnailUrl || ''}" placeholder="Atau tempel URL gambar..." class="mt-1 w-full px-4 py-2 rounded-xl border border-slate-200 text-xs mb-1.5" />
+            <input name="thumbFile" type="file" accept="image/*" class="w-full text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Laporan</button>
+        </form>
+      `);
+    };
+
+    window.saveReport = async (e, id) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      setLoading(true, 'Menyimpan laporan keuangan...');
+      try {
+        let pdfUrl = fd.get('pdfUrl').trim();
+        let thumbnailUrl = fd.get('thumbnailUrl').trim();
+        const pdfFile = fd.get('pdfFile');
+        const thumbFile = fd.get('thumbFile');
+        if (pdfFile && pdfFile.size > 0) pdfUrl = await uploadFile(pdfFile, 'reports_pdf');
+        if (thumbFile && thumbFile.size > 0) thumbnailUrl = await uploadFile(thumbFile, 'reports_thumbs');
+        const payload = {
+          title: fd.get('title').trim(), periodDate: fd.get('periodDate'),
+          pdfUrl, thumbnailUrl, updatedAt: serverTimestamp()
+        };
+        if (id) { await updateDoc(doc(db, 'financial_reports', id), payload); await logActivity('Edit Laporan', payload.title); }
+        else { payload.createdAt = serverTimestamp(); await addDoc(collection(db, 'financial_reports'), payload); await logActivity('Tambah Laporan', payload.title); }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast('Laporan keuangan berhasil disimpan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 9. REKENING RESMI (Pilihan BSI & BNI, No Rek Kosong)
+    // ==========================================
+    function renderBanks(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-xs text-slate-500">Rekening resmi donasi (BSI & BNI) yang tampil di Website Public.</p>
+          <button onclick="openBankModal()" class="px-5 py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Rekening</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          ${state.data.banks.map(b => `
+            <div class="bg-gradient-to-br from-[#1F5946] to-[#164234] text-white rounded-2xl p-6 space-y-2 shadow-md">
+              <div class="flex justify-between items-start">
+                <div class="font-bold text-base">${b.bankName}</div>
+                <div class="flex gap-1">
+                  <button onclick="openBankModal('${b.id}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="deleteItem('bank_accounts', '${b.id}', '${b.bankName}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-red-500 text-white"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <div class="text-2xl font-mono font-bold text-[#D4B47C]">${b.accountNumber}</div>
+              <div class="text-xs text-emerald-100">a.n. ${b.accountName}</div>
+            </div>
+          `).join('') || '<p class="text-xs text-slate-400">Belum ada rekening tersimpan.</p>'}
+        </div>
+      `;
+    }
+
+    window.openBankModal = (id = null) => {
+      const b = id ? state.data.banks.find(x => x.id === id) : {};
+      openModal(id ? 'Edit Rekening Resmi' : 'Tambah Rekening Resmi', `
+        <form onsubmit="saveGeneric(event, 'bank_accounts', '${id || ''}', 'Rekening')" class="space-y-4">
+          <div><label class="text-xs font-bold text-slate-700">Pilih Bank</label>
+            <select name="bankName" required class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+              <option value="Bank Syariah Indonesia (BSI)" ${b.bankName === 'Bank Syariah Indonesia (BSI)' ? 'selected' : ''}>Bank Syariah Indonesia (BSI)</option>
+              <option value="Bank Negara Indonesia (BNI)" ${b.bankName === 'Bank Negara Indonesia (BNI)' ? 'selected' : ''}>Bank Negara Indonesia (BNI)</option>
+            </select>
+          </div>
+          <div><label class="text-xs font-bold text-slate-700">Nomor Rekening</label><input name="accountNumber" required value="${b.accountNumber || ''}" placeholder="Masukkan nomor rekening..." class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Nama Pemilik Rekening</label><input name="accountName" required value="${b.accountName || 'Lembaga Infaq Nurul Hayah'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Rekening</button>
+        </form>
+      `);
+    };
+
+    // ==========================================
+    // 10. SETTINGS (About, Vision, Homepage, Contact)
+    // ==========================================
+    function renderSettingsForm(el, section) {
+      const s = state.data.settings || {};
+      let fields = '';
+      if (section === 'about') {
+        fields = `
+          <div><label class="text-xs font-bold">Nama Lembaga</label><input name="name" value="${s.name || 'Lembaga Infaq Nurul Hayah'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold">Tagline</label><input name="tagline" value="${s.tagline || 'Amanah Bersama, Sejahtera, dan Berdaya'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold">Motto</label><textarea name="motto" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${s.motto || ''}</textarea></div>
+          <div><label class="text-xs font-bold">Deskripsi & Sejarah Lembaga</label><textarea name="aboutText" rows="5" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${s.aboutText || ''}</textarea></div>
+        `;
+      } else if (section === 'vision') {
+        fields = `
+          <div><label class="text-xs font-bold">Visi</label><textarea name="vision" rows="3" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${s.vision || ''}</textarea></div>
+          <div><label class="text-xs font-bold">Misi (satu poin per baris)</label><textarea name="mission" rows="5" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${s.mission || ''}</textarea></div>
+        `;
+      } else if (section === 'homepage') {
+        fields = `
+          <div><label class="text-xs font-bold">Judul Utama</label><input name="heroTitle" value="${s.heroTitle || 'Membangun Masa Depan Umat Melalui Infaq & Pendidikan'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="text-xs font-bold">Subjudul</label><textarea name="heroSubtitle" rows="3" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${s.heroSubtitle || ''}</textarea></div>
+          <div>
+            <label class="text-xs font-bold">Foto Hero (URL atau Upload Foto)</label>
+            <input name="heroImage" value="${s.heroImage || ''}" placeholder="https://..." class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm mb-2" />
+            <input name="heroImageFile" type="file" accept="image/*" class="w-full text-xs" />
+          </div>
+          <div><label class="text-xs font-bold">Teks Tombol CTA</label><input name="heroCta" value="${s.heroCta || 'Tunaikan Infaq'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+        `;
+      } else {
+        fields = `
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold">WhatsApp Resmi</label><input name="whatsapp" value="${s.whatsapp || '+62 823-3336-2299'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-bold">Email Resmi</label><input name="email" value="${s.email || 'infaqnuha@gmail.com'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+          <div><label class="text-xs font-bold">Alamat Kantor</label><textarea name="address" rows="2" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">${s.address || 'Jl. Lingkar Provinsi No.07, Sawah, Bulakelor, Ketanggungan, Brebes Regency.'}</textarea></div>
+          <div><label class="text-xs font-bold">Jam Operasional</label><input name="hours" value="${s.hours || 'Senin – Sabtu, 08.00 – 17.00 WIB (Minggu Tutup)'}" class="mt-1 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+        `;
+      }
+
+      el.innerHTML = `
+        <form onsubmit="saveSettings(event, '${section}')" class="bg-white rounded-3xl p-6 lg:p-8 border border-slate-200/80 shadow-sm space-y-4 max-w-3xl">
+          ${fields}
+          <div class="pt-2"><button type="submit" class="px-6 py-3 rounded-xl bg-[#1F5946] text-white text-xs font-bold shadow-sm">Simpan & Sinkronkan ke Website</button></div>
+        </form>
+      `;
+    }
+
+    window.saveSettings = async (e, section) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {};
+      setLoading(true, 'Menyimpan pengaturan...');
+      try {
+        for (const [k, v] of fd.entries()) {
+          if (v instanceof File) continue;
+          data[k] = v.trim();
+        }
+        const heroFile = fd.get('heroImageFile');
+        if (heroFile && heroFile.size > 0) data.heroImage = await uploadFile(heroFile, 'branding');
+        const logoFile = fd.get('logoFile');
+        if (logoFile && logoFile.size > 0) data.logoUrl = await uploadFile(logoFile, 'branding');
+        const favFile = fd.get('faviconFile');
+        if (favFile && favFile.size > 0) data.faviconUrl = await uploadFile(favFile, 'branding');
+
+        await setDoc(doc(db, 'settings', 'site_config'), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+        await logActivity('Update Pengaturan', `Bagian: ${section}`);
+        await loadAllData();
+        renderActivePage();
+        showToast('Pengaturan berhasil disimpan & disinkronkan!');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    // ==========================================
+    // 11. PENGATURAN DATABASE (Info Firebase + Domain + Logo & Favicon Dinamis)
+    // ==========================================
+    function renderDatabase(el) {
+      const s = state.data.settings || {};
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-[#1F5946] flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-[#B89355]"></i> Informasi Firebase & Domain</h3>
+            <div class="text-xs space-y-2.5 text-slate-600">
+              <div class="p-3 rounded-xl bg-slate-50 flex justify-between"><span>Project ID</span><strong class="text-[#1F5946]">linuhawebsite</strong></div>
+              <div class="p-3 rounded-xl bg-slate-50 flex justify-between"><span>Auth Domain</span><strong class="text-[#1F5946]">linuhawebsite.firebaseapp.com</strong></div>
+              <div class="p-3 rounded-xl bg-slate-50 flex justify-between"><span>Storage Bucket</span><strong class="text-[#1F5946]">linuhawebsite.firebasestorage.app</strong></div>
+              <div class="p-3 rounded-xl bg-[#F9F4EB] flex justify-between"><span>Domain Infaq Online</span><strong class="text-[#1F5946]">infaqnurulhayah.id</strong></div>
+              <div class="p-3 rounded-xl bg-[#F9F4EB] flex justify-between"><span>Domain Dashboard</span><strong class="text-[#1F5946]">dash.infaqnurulhayah.id</strong></div>
+            </div>
+          </div>
+
+          <form onsubmit="saveSettings(event, 'branding')" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-[#1F5946] flex items-center gap-2"><i data-lucide="image" class="w-4 h-4 text-[#B89355]"></i> Ubah Logo & Icon Website</h3>
+            <p class="text-[11px] text-slate-500">Perubahan langsung diterapkan ke Dashboard dan Website Public tanpa perlu mengedit script.</p>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Logo Lembaga Infaq (URL atau Upload)</label>
+              <input name="logoUrl" value="${s.logoUrl || 'https://i.imgur.com/2OsVWRY.jpeg'}" class="mt-1 w-full px-4 py-2 rounded-xl border border-slate-200 text-xs mb-1.5" />
+              <input name="logoFile" type="file" accept="image/*" class="w-full text-xs" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Icon Website / Favicon (URL atau Upload)</label>
+              <input name="faviconUrl" value="${s.faviconUrl || 'https://i.imgur.com/2OsVWRY.jpeg'}" class="mt-1 w-full px-4 py-2 rounded-xl border border-slate-200 text-xs mb-1.5" />
+              <input name="faviconFile" type="file" accept="image/*" class="w-full text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F5946] text-white text-xs font-bold">Simpan Logo & Icon Website</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderLogs(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase">
+              <tr><th class="px-5 py-3">Waktu</th><th class="px-5 py-3">Aksi</th><th class="px-5 py-3">Detail</th><th class="px-5 py-3">Admin</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.data.logs.map(l => `
+                <tr>
+                  <td class="px-5 py-3 whitespace-nowrap text-slate-500">${formatDate(l.createdAt)}</td>
+                  <td class="px-5 py-3 font-bold text-[#1F5946]">${l.action}</td>
+                  <td class="px-5 py-3 text-slate-600">${l.detail || '-'}</td>
+                  <td class="px-5 py-3 text-slate-500">${l.adminEmail || '-'}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada log aktivitas.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.saveGeneric = async (e, colName, id, label) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      if (payload.order) payload.order = Number(payload.order);
+      if (payload.level) payload.level = Number(payload.level);
+      setLoading(true, `Menyimpan ${label}...`);
+      try {
+        if (id) { await updateDoc(doc(db, colName, id), { ...payload, updatedAt: serverTimestamp() }); await logActivity(`Edit ${label}`, payload.title || payload.name || ''); }
+        else { await addDoc(collection(db, colName), { ...payload, createdAt: serverTimestamp() }); await logActivity(`Tambah ${label}`, payload.title || payload.name || ''); }
+        closeModal(); await loadAllData(); renderActivePage();
+        showToast(`${label} berhasil disimpan!`);
+      } catch (err) { showToast(`Gagal: ` + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+
+    window.deleteItem = async (colName, id, label) => {
+      if (!confirm(`Hapus "${label}" secara permanen?`)) return;
+      setLoading(true, 'Menghapus data...');
+      try {
+        await deleteDoc(doc(db, colName, id));
+        await logActivity(`Hapus (${colName})`, label);
+        await loadAllData(); renderActivePage();
+        showToast('Data berhasil dihapus.');
+      } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      finally { setLoading(false); }
+    };
+  </script>
+</body>
+</html>
